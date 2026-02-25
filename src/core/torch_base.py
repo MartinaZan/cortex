@@ -11,7 +11,7 @@ from torch.utils.data import Subset
 from torch_geometric.loader import DataLoader
 
 class TorchBase(Trainable):
-       
+    
     def init(self):
         self.epochs = self.local_config['parameters']['epochs']
         self.batch_size = self.local_config['parameters']['batch_size']
@@ -72,11 +72,13 @@ class TorchBase(Trainable):
                 node_features = batch.x.to(self.device)
                 edge_index = batch.edge_index.to(self.device)
                 edge_weights = batch.edge_attr.to(self.device)
+
                 labels = batch.y.to(self.device).long()
-                
+
                 self.optimizer.zero_grad()
                 
                 pred = self.model(node_features, edge_index, edge_weights, batch.batch)
+
                 loss = self.loss_fn(pred, labels)
                 losses.append(loss.to('cpu').detach().numpy())
                 loss.backward()
@@ -137,7 +139,7 @@ class TorchBase(Trainable):
         init_dflts_to_of(local_config, 'loss_fn', 'torch.nn.BCELoss')
         
     def accuracy(self, testy, probs):
-        acc = accuracy_score(testy, np.argmax(probs, axis=1))
+        acc = accuracy_score(testy, np.argmax(probs, axis=1)) # f1_score(testy, np.argmax(probs, axis=1))
         return acc
 
     def read(self):

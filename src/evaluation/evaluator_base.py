@@ -8,7 +8,6 @@ from src.core.oracle_base import Oracle
 from src.utils.context import Context, clean_cfg
 from src.utils.logger import GLogger
 
-
 class Evaluator(ABC):
     _logger = GLogger.getLogger()
 
@@ -25,9 +24,6 @@ class Evaluator(ABC):
         self._run_number = run_number
         self._explanations = []
         
-       
-        
-
         # Building the config file to write into disk
         evaluator_config = {'dataset': clean_cfg(data.local_config), 'oracle': clean_cfg(oracle.local_config), 'explainer': clean_cfg(explainer.local_config), 'metrics': []}
         evaluator_config['scope']=self._scope
@@ -37,14 +33,11 @@ class Evaluator(ABC):
         evaluator_config['store_paths']=data.context.conf["store_paths"]
         evaluator_config['orgin_config_paths'] = data.context.config_file
         
-        
         for metric in evaluation_metrics:
             evaluator_config['metrics'].append(metric._config_dict)
         # creatig the results dictionary with the basic info
         self._results = {}
         self._complete = {'config':evaluator_config, "results":self._results}
-
-        
 
     @property
     def name(self):
@@ -70,7 +63,6 @@ class Evaluator(ABC):
     def explanations(self, new_explanations_list):
         self._explanations = new_explanations_list
 
-
     def get_instance_explanation_pairs(self):
         # Check if the explanations were generated already
         if len(self.explanations) < 1:
@@ -84,7 +76,6 @@ class Evaluator(ABC):
             result.append((self.dataset.instances[exp.id], exp))
 
         return result
-
 
     def get_instance_and_counterfactual_classifications(self):
         # Check if the explanations were generated already
@@ -100,13 +91,13 @@ class Evaluator(ABC):
             self._oracle._call_counter -= 2 
 
             result.append({'instance_id': self.dataset.instances[i].id,
-                             'ground_truth_label': self.dataset.instances[i].graph_label,
+                             'ground_truth_label': self.dataset.instances[i].label,
                              'instance_label': label_inst,
                              'counterfactual_label': label_cf})
 
         return result
-
-
+    
+    
     def evaluate(self):
         for m in self._evaluation_metrics:
             self._results[Context.get_fullname(m)] = []
@@ -114,10 +105,10 @@ class Evaluator(ABC):
         # If the explainer was trained then evaluate only on the test set, else evaluate on the entire dataset
         fold_id = self._explainer.fold_id
         if fold_id > -1 :
-            test_indices = self.dataset.splits[fold_id]['test']          
+            test_indices = self.dataset.splits[fold_id]['test']
             test_set = [i for i in self.dataset.instances if i.id in test_indices]
         else:
-            test_set = self.dataset.instances 
+            test_set = self.dataset.instances
 
         for inst in test_set:
             self._logger.info("Evaluating instance with id %s", str(inst.id))
@@ -125,7 +116,7 @@ class Evaluator(ABC):
             for metric in self._evaluation_metrics:
                 if(metric._special):
                     val, counterfactual = metric.evaluate(inst, None, self._oracle,self._explainer,self._data)
-                    self._results[Context.get_fullname(metric)].append({"id":str(inst.id),"value":val})
+                    self._results[Context.get_fullname(metric)].append({"id":str(inst.id),"time":inst.time_id,"record":f"{inst.patient_id}_{inst.record_id}","value":val})
                     self._explanations.append(counterfactual)
 
             self._real_evaluate(inst, counterfactual,self._oracle,self._explainer,self._data)
@@ -135,7 +126,6 @@ class Evaluator(ABC):
     
         self.write_results(fold_id)
 
-
     def _real_evaluate(self, instance, counterfactual, oracle = None, explainer=None, dataset=None):
         is_alt = False
         if (oracle is None):
@@ -143,10 +133,9 @@ class Evaluator(ABC):
             oracle = self._oracle
 
         for metric in self._evaluation_metrics:
-            if(not metric._special):        
+            if(not metric._special):
                 m_result = metric.evaluate(instance, counterfactual, oracle, explainer,dataset)
                 self._results[Context.get_fullname(metric)].append({"id":str(instance.id),"value":m_result})
-
 
     def write_results(self,fold_id):
         hash_info = {"scope":self._scope,

@@ -12,7 +12,7 @@ class Oracle(Trainable,metaclass=ABCMeta):
         self._call_counter = 0
         
     @final
-    def predict(self, data_instance):
+    def predict(self, data_instance, return_embeddings=False):
         """predicts the label of a given data instance
         -------------
         INPUT:
@@ -23,7 +23,43 @@ class Oracle(Trainable,metaclass=ABCMeta):
         """
         self._call_counter += 1
 
-        return self._real_predict(data_instance)
+        ###################################################################################
+
+        if return_embeddings:
+            output, embeddings = self._real_predict(data_instance,return_embeddings=True)
+            return output, embeddings
+        
+        output = self._real_predict(data_instance)
+
+        return output
+    
+    ###################################################################################
+
+
+    @final
+    def get_oracle_info(self, data_instance):
+        if ('Torch' in self.name) or ('GCN' in self.name):
+            output, embeddings = self._real_predict(data_instance,return_embeddings=True)
+
+            result = {
+                "data_instance_id": data_instance.id,
+                "data_instance_label": data_instance.label,
+                "prediction": output,
+                "embeddings": embeddings
+            }
+        else:
+            output = self._real_predict(data_instance)
+
+            result = {
+                "data_instance_id": data_instance.id,
+                "data_instance_label": data_instance.label,
+                "prediction": output,
+            }
+        
+        return result
+        
+
+    ###################################################################################
 
     @final
     def predict_proba(self, data_instance):
@@ -51,6 +87,7 @@ class Oracle(Trainable,metaclass=ABCMeta):
     def predict_list(self, dataset: Dataset, fold_id=0):
         sptest = dataset.get_split_indices()[fold_id]['test']
         result = [self.predict(dataset.get_instance(i)) for i in sptest]
+        
         return result
    
     '''@abstractmethod'''#TODO: need to be reactivated and implemented. May can be removed accordingly to Mario and GRETEL philosphy

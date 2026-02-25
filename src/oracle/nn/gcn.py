@@ -39,23 +39,34 @@ class DownstreamGCN(GCN):
                 nn.init.normal_(m.weight, 0, 0.01)
                 if m.bias is not None:
                     nn.init.constant_(m.bias, 0)
-        
-    def forward(self, node_features, edge_index, edge_weight, batch):
-        node_features = super().forward(node_features, edge_index, edge_weight, batch)
-        return self.downstream_layers(node_features)
     
+
+    def forward(self, node_features, edge_index, edge_weight, batch, return_embeddings=False):
+        # The input is given to the GCN
+        node_features = super().forward(node_features, edge_index, edge_weight, batch)
+
+        if return_embeddings:
+            graph_embeddings = node_features
+            return self.downstream_layers(node_features), graph_embeddings
+
+        return self.downstream_layers(node_features)
+
+
     def __init__downstream_layers(self):
-        ############################################
+        
         # initialize the linear layers interleaved with activation functions
         downstream_layers = []
         in_linear = self.out_channels
+
         for _ in range(self.num_dense_layers-1):
             downstream_layers.append(nn.Linear(in_linear, int(in_linear // self.linear_decay)))
             downstream_layers.append(nn.ReLU())
             in_linear = int(in_linear // self.linear_decay)
+
         # add the output layer
         downstream_layers.append(nn.Linear(in_linear, self.n_classes))
         #downstream_layers.append(nn.Sigmoid())
         #downstream_layers.append(nn.Softmax())
+        
         # put the linear layers in sequential
         return nn.Sequential(*downstream_layers).double()

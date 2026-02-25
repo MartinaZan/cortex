@@ -47,7 +47,6 @@ class EvaluatorManager:
         for metric_dict in metrics_list:
             evaluation_metrics.append(self.context.factories['metrics'].get_evaluation_metric_by_name(metric_dict))
 
-     
         for dataset_snippet in datasets_list:
             # The get_dataset method return an already builded/loaded/generated dataset with all its features already in place;
             dataset = self.context.factories['datasets'].get_dataset(dataset_snippet)
