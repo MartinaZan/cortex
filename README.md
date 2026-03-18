@@ -6,6 +6,21 @@ CORTEX leverages a search-based approach designed to ensure **validity** and **p
 
 *The implementation is based on the [GRETEL](https://github.com/aiim-research/GRETEL) framework.*
 
+## Citation
+
+If you find this project interesting, please refer to our paper and cite it in your work:
+```latex:
+@article{
+    zannotti2026counterfactual,
+    title={{CO}unterfactual Reasoning for Temporal {EX}planations: Plausible and Robust Explanations for {EEG}-Based Seizure Detection},
+    author={Martina Zannotti and Bardh Prenkaj and Marco Piangerelli and Flavio Corradini and Gjergji Kasneci},
+    journal={Transactions on Machine Learning Research},
+    issn={2835-8856},
+    year={2026},
+    url={https://openreview.net/forum?id=FkHVmYnNS9},
+}
+```
+
 ## How to run an experiment
 
 To run an experiment, follow these steps:
